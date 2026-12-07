@@ -14,22 +14,14 @@ st.markdown("""
         padding-top: 1.5rem;
         padding-bottom: 3rem;
     }
-    [data-testid="stImage"] img {
-        border-radius: 12px;
-        object-fit: cover;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        transition: transform 0.2s ease;
-    }
-    [data-testid="stImage"] img:hover {
-        transform: scale(1.01);
-    }
     .hero-box {
-        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-        padding: 2rem;
+        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+        padding: 2.2rem;
         border-radius: 16px;
         color: white;
         margin-bottom: 1.5rem;
-        border: 1px solid rgba(255,255,255,0.1);
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+        border: 1px solid rgba(255,255,255,0.12);
     }
     .hero-box h1 {
         color: #ffffff;
@@ -40,6 +32,34 @@ st.markdown("""
         color: #cbd5e1;
         font-size: 1.05rem;
         margin-bottom: 0;
+    }
+    .visual-card {
+        border-radius: 12px;
+        padding: 1.4rem 1rem;
+        text-align: center;
+        color: white;
+        margin-bottom: 0.75rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        transition: transform 0.2s ease;
+    }
+    .visual-card:hover {
+        transform: translateY(-2px);
+    }
+    .vc-icon {
+        font-size: 2.8rem;
+        line-height: 1.2;
+        margin-bottom: 0.4rem;
+    }
+    .vc-title {
+        font-weight: 700;
+        font-size: 1.05rem;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+    .vc-sub {
+        font-size: 0.82rem;
+        color: rgba(255, 255, 255, 0.85);
+        margin-top: 0.2rem;
     }
     .ex-card {
         background-color: rgba(128, 128, 128, 0.08);
@@ -59,41 +79,15 @@ st.markdown("""
     }
 </style>
 """, unsafe_allow_html=True)
-import urllib.parse
 
-def make_svg(bg1, bg2, icon, label, sublabel="", w=600, h=360):
-    svg = f'''<svg xmlns="http://w3.org" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
-      <defs>
-        <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="{bg1}"/>
-          <stop offset="100%" stop-color="{bg2}"/>
-        </linearGradient>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#g)" rx="16"/>
-      <circle cx="{w*0.85}" cy="{h*0.2}" r="{h*0.45}" fill="#ffffff" fill-opacity="0.04"/>
-      <circle cx="{w*0.15}" cy="{h*0.85}" r="{h*0.35}" fill="#ffffff" fill-opacity="0.03"/>
-      <text x="50%" y="46%" dominant-baseline="middle" text-anchor="middle" font-size="{int(h*0.26)}" font-family="Segoe UI Emoji, Apple Color Emoji, sans-serif">{icon}</text>
-      <text x="50%" y="74%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-size="{int(h*0.085)}" font-weight="700" font-family="system-ui, -apple-system, sans-serif">{label}</text>
-      <text x="50%" y="86%" dominant-baseline="middle" text-anchor="middle" fill="#cbd5e1" font-size="{int(h*0.05)}" font-family="system-ui, -apple-system, sans-serif">{sublabel}</text>
-    </svg>'''
-    return "data:image/svg+xml;utf8," + urllib.parse.quote(svg)
-
-IMAGES = {
-    "banner": make_svg("#0f172a", "#1e3a8a", "🏋️‍♂️", "SPLITWEAVER", "Умный генератор тренировочных программ", w=1400, h=320),
-    "sidebar": make_svg("#1e293b", "#0f172a", "⚡", "SPLITWEAVER", "Твой персональный тренер", w=600, h=340),
-    "male": make_svg("#1e3a8a", "#2563eb", "🧔🏻‍♂️", "МУЖСКОЙ ПРОФИЛЬ", "Сила и гипертрофия"),
-    "female": make_svg("#831843", "#db2777", "👩🏻", "ЖЕНСКИЙ ПРОФИЛЬ", "Тонус и рельеф"),
-    "mass": make_svg("#7c2d12", "#ea580c", "💪", "НАБОР МАССЫ", "8–12 повторений • Прогрессия весов"),
-    "cut": make_svg("#991b1b", "#dc2626", "🔥", "СУШКА И РЕЛЬЕФ", "12–15 повторений • Высокий темп"),
-    "maintain": make_svg("#065f46", "#059669", "🌿", "ПОДДЕРЖАНИЕ ФОРМЫ", "Баланс нагрузки и здоровья"),
-    "fullbody": make_svg("#312e81", "#4f46e5", "🧬", "FULL BODY", "Все группы мышц за 1 тренировку"),
-    "upperlower": make_svg("#1e40af", "#0284c7", "⚖️", "UPPER / LOWER", "Чередование верха и низа тела"),
-    "split": make_svg("#581c87", "#9333ea", "🎯", "КЛАССИЧЕСКИЙ СПЛИТ", "Прицельная работа на 1–2 группы"),
-    "gym": make_svg("#1f2937", "#374151", "🏢", "ТРЕНАЖЕРНЫЙ ЗАЛ", "Штанги, гантели и блочные рамы", w=700, h=360),
-    "home": make_svg("#0f766e", "#14b8a6", "🏠", "ДОМ ИЛИ КВАРТИРА", "Свой вес, турник, резинки и гантели", w=700, h=360)
-}
-
-
+def render_card(bg1, bg2, icon, title, sub=""):
+    st.markdown(f"""
+    <div class="visual-card" style="background: linear-gradient(135deg, {bg1} 0%, {bg2} 100%);">
+        <div class="vc-icon">{icon}</div>
+        <div class="vc-title">{title}</div>
+        <div class="vc-sub">{sub}</div>
+    </div>
+    """, unsafe_allow_html=True)
 defaults = {
     "gender": "Мужской",
     "goal": "mass",
@@ -103,8 +97,9 @@ defaults = {
 for k, v in defaults.items():
     if k not in st.session_state:
         st.session_state[k] = v
+
 with st.sidebar:
-    st.image(IMAGES["sidebar"], use_container_width=True)
+    render_card("#1e293b", "#0f172a", "⚡", "SPLITWEAVER", "Твой персональный тренер")
     st.title("🏋️ SplitWeaver")
     st.caption("Персональный генератор тренировочных сплитов и расчёта нагрузки.")
     st.divider()
@@ -116,10 +111,9 @@ with st.sidebar:
     st.divider()
     st.info("💡 **Совет:** Меняйте программу каждые 6–8 недель для стабильного прогресса.")
 
-st.image(IMAGES["banner"], use_container_width=True)
 st.markdown("""
 <div class="hero-box">
-    <h1>Персональная программа тренировок на каждую группу мышц</h1>
+    <h1>🏋️‍♂️ Персональная программа тренировок на каждую группу мышц</h1>
     <p>Укажи свои антропометрические данные, выбери цель и доступный инвентарь — алгоритм подберёт упражнения, рассчитает калораж и соберёт готовый план.</p>
 </div>
 """, unsafe_allow_html=True)
@@ -128,22 +122,24 @@ st.subheader("1. Твои параметры", anchor="step-1")
 g_col1, g_col2, param_col = st.columns([1, 1, 2], gap="medium")
 
 with g_col1:
-    st.image(IMAGES["male"], use_container_width=True)
-    is_m = st.session_state.gender == "Мужской"
-    if st.button("👨 Мужской" + (" ✓" if is_m else ""), type="primary" if is_m else "secondary", use_container_width=True):
-        st.session_state.gender = "Мужской"
-        st.rerun()
+    with st.container(border=True):
+        render_card("#1e3a8a", "#2563eb", "🧔🏻‍♂️", "Мужской профиль", "Сила и гипертрофия")
+        is_m = st.session_state.gender == "Мужской"
+        if st.button("👨 Мужской" + (" ✓" if is_m else ""), type="primary" if is_m else "secondary", use_container_width=True):
+            st.session_state.gender = "Мужской"
+            st.rerun()
 
 with g_col2:
-    st.image(IMAGES["female"], use_container_width=True)
-    is_f = st.session_state.gender == "Женский"
-    if st.button("👩 Женский" + (" ✓" if is_f else ""), type="primary" if is_f else "secondary", use_container_width=True):
-        st.session_state.gender = "Женский"
-        st.rerun()
+    with st.container(border=True):
+        render_card("#831843", "#db2777", "👩🏻", "Женский профиль", "Тонус и рельеф")
+        is_f = st.session_state.gender == "Женский"
+        if st.button("👩 Женский" + (" ✓" if is_f else ""), type="primary" if is_f else "secondary", use_container_width=True):
+            st.session_state.gender = "Женский"
+            st.rerun()
 
 with param_col:
     with st.container(border=True):
-        st.markdown("**Антропометрия**")
+        st.markdown("**📊 Антропометрия**")
         age = st.slider("Возраст (лет)", min_value=14, max_value=80, value=25)
         height = st.slider("Рост (см)", min_value=130, max_value=220, value=178)
         weight = st.slider("Вес (кг)", min_value=40, max_value=200, value=75)
@@ -154,15 +150,15 @@ st.divider()
 st.subheader("2. Главная цель тренировок", anchor="step-2")
 goal_cols = st.columns(3, gap="medium")
 goals_data = [
-    ("mass", "🔥 Набор мышечной массы", "Акцент на гипертрофию: 6–7 упражнений, 8–12 повторений, отдых до 2 минут.", IMAGES["mass"]),
-    ("cut", "⚡ Сушка и рельеф", "Высокая плотность тренировки: 5–6 упражнений, 12–15 повторений, короткий отдых.", IMAGES["cut"]),
-    ("maintain", "🌿 Поддержание формы", "Тонус и здоровье суставов: 4–5 базовых упражнений в комфортном темпе.", IMAGES["maintain"])
+    ("mass", "🔥 Набор мышечной массы", "Акцент на гипертрофию: 6–7 упражнений, 8–12 повторений, отдых до 2 минут.", ("#7c2d12", "#ea580c", "💪", "Набор массы", "8–12 повторений")),
+    ("cut", "⚡ Сушка и рельеф", "Высокая плотность тренировки: 5–6 упражнений, 12–15 повторений, короткий отдых.", ("#991b1b", "#dc2626", "🔥", "Сушка и рельеф", "12–15 повторений")),
+    ("maintain", "🌿 Поддержание формы", "Тонус и здоровье суставов: 4–5 базовых упражнений в комфортном темпе.", ("#065f46", "#059669", "🌿", "Поддержание формы", "Баланс и тонус"))
 ]
 
-for col, (g_key, g_title, g_desc, g_img) in zip(goal_cols, goals_data):
+for col, (g_key, g_title, g_desc, card_args) in zip(goal_cols, goals_data):
     with col:
         with st.container(border=True):
-            st.image(g_img, use_container_width=True)
+            render_card(*card_args)
             selected = st.session_state.goal == g_key
             if st.button(g_title + (" ✓" if selected else ""), key=f"btn_{g_key}", type="primary" if selected else "secondary", use_container_width=True):
                 st.session_state.goal = g_key
@@ -175,15 +171,15 @@ st.divider()
 st.subheader("3. Формат и частота тренировок", anchor="step-3")
 fmt_cols = st.columns(3, gap="medium")
 fmts_data = [
-    ("fullbody", "🧬 Full Body (Всё тело)", "Идеально для новичков и 2–4 тренировок в неделю. Все мышцы работают за одну сессию.", IMAGES["fullbody"]),
-    ("upperlower", "⚖️ Upper / Lower (Верх / Низ)", "Оптимальный баланс нагрузки и восстановления при 3–5 тренировках в неделю.", IMAGES["upperlower"]),
-    ("split", "🎯 Классический Сплит", "Глубокая прицельная проработка 1–2 мышечных групп за тренировку (4–7 дней).", IMAGES["split"])
+    ("fullbody", "🧬 Full Body (Всё тело)", "Идеально для новичков и 2–4 тренировок в неделю. Все мышцы работают за одну сессию.", ("#312e81", "#4f46e5", "🧬", "Full Body", "Всё тело за тренировку")),
+    ("upperlower", "⚖️ Upper / Lower (Верх / Низ)", "Оптимальный баланс нагрузки и восстановления при 3–5 тренировках в неделю.", ("#1e40af", "#0284c7", "⚖️", "Upper / Lower", "Чередование верха и низа")),
+    ("split", "🎯 Классический Сплит", "Глубокая прицельная проработка 1–2 мышечных групп за тренировку (4–7 дней).", ("#581c87", "#9333ea", "🎯", "Классический сплит", "1–2 группы за день"))
 ]
 
-for col, (f_key, f_title, f_desc, f_img) in zip(fmt_cols, fmts_data):
+for col, (f_key, f_title, f_desc, card_args) in zip(fmt_cols, fmts_data):
     with col:
         with st.container(border=True):
-            st.image(f_img, use_container_width=True)
+            render_card(*card_args)
             selected = st.session_state.fmt == f_key
             if st.button(f_title + (" ✓" if selected else ""), key=f"btn_{f_key}", type="primary" if selected else "secondary", use_container_width=True):
                 st.session_state.fmt = f_key
@@ -205,14 +201,14 @@ st.divider()
 st.subheader("4. Где будешь тренироваться?", anchor="step-4")
 loc_cols = st.columns(2, gap="medium")
 locs_data = [
-    ("Тренажерный зал", "Полный доступ к штангам, гантелям, блочным рамам и тренажёрам.", IMAGES["gym"]),
-    ("Дом или квартира", "Адаптивная программа под собственный вес или домашний инвентарь.", IMAGES["home"])
+    ("Тренажерный зал", "Полный доступ к штангам, гантелям, блочным рамам и тренажёрам.", ("#1f2937", "#374151", "🏢", "Тренажерный зал", "Штанги, гантели и тренажёры")),
+    ("Дом или квартира", "Адаптивная программа под собственный вес или домашний инвентарь.", ("#0f766e", "#14b8a6", "🏠", "Дом или квартира", "Свой вес и домашний инвентарь"))
 ]
 
-for col, (l_title, l_desc, l_img) in zip(loc_cols, locs_data):
+for col, (l_title, l_desc, card_args) in zip(loc_cols, locs_data):
     with col:
         with st.container(border=True):
-            st.image(l_img, use_container_width=True)
+            render_card(*card_args)
             selected = st.session_state.location == l_title
             if st.button(("🏢 " if "зал" in l_title else "🏠 ") + l_title + (" ✓" if selected else ""), key=f"btn_{l_title}", type="primary" if selected else "secondary", use_container_width=True):
                 st.session_state.location = l_title

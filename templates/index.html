@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SplitWeaver — Конструктор тренировок</title>
+    <style>
+        :root { --bg: #0f1115; --card: #181b22; --accent: #3b82f6; --green: #10b981; --text: #f3f4f6; --muted: #9ca3af; --border: #2d333f; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+        body { background: var(--bg); color: var(--text); display: flex; min-height: 100vh; }
+        .sidebar { width: 250px; background: #13161c; border-right: 1px solid var(--border); padding: 28px 20px; position: fixed; height: 100vh; }
+        .logo { font-size: 24px; font-weight: 800; color: #fff; margin-bottom: 6px; }
+        .logo span { color: var(--accent); }
+        .nav-link { display: block; margin-top: 24px; padding: 12px 16px; border-radius: 10px; color: var(--text); text-decoration: none; background: rgba(59,130,246,0.15); border-left: 3px solid var(--accent); }
+        .main { margin-left: 250px; flex: 1; padding: 40px; max-width: 1050px; }
+        .hero { background: #161b24; border: 1px solid var(--border); border-radius: 20px; padding: 40px; margin-bottom: 30px; }
+        .hero h1 { font-size: 32px; margin-bottom: 12px; }
+        .hero p { color: var(--muted); margin-bottom: 24px; }
+        .btn-primary { background: var(--accent); color: #fff; border: none; padding: 15px 28px; font-size: 16px; font-weight: 600; border-radius: 12px; cursor: pointer; }
+        .quiz-section { display: none; }
+        .step-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px; margin-bottom: 20px; }
+        .step-header { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+        .inputs-grid, .options-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+        input, select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--border); background: #101318; color: #fff; margin-top: 6px; }
+        .option-card { background: #13161d; border: 2px solid var(--border); border-radius: 14px; padding: 18px; cursor: pointer; }
+        .option-card.active { border-color: var(--accent); background: rgba(59,130,246,0.08); }
+        .option-desc { font-size: 13px; color: var(--muted); margin-top: 6px; }
+        .days-selector { display: none; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+        .option-card.active .days-selector { display: block; }
+        .day-btn { background: #1f242e; border: 1px solid var(--border); color: #fff; padding: 5px 10px; border-radius: 8px; margin: 4px 4px 0 0; cursor: pointer; }
+        .day-btn.selected { background: var(--accent); border-color: var(--accent); }
+        .equip-btn { background: #13161d; border: 1px solid var(--border); color: #fff; padding: 10px 16px; border-radius: 10px; margin: 4px; cursor: pointer; }
+        .equip-btn.active { background: var(--green); color: #052e16; font-weight: 700; }
+        .result-section { display: none; margin-top: 30px; }
+        .day-block { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+        .ex-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #232833; font-size: 14px; }
+        .btn-download { background: var(--green); color: #052e16; border: none; padding: 12px 22px; font-weight: 700; border-radius: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="logo">Split<span>Weaver</span></div>
+        <div style="font-size:12px;color:var(--muted)">Умный подбор тренировок</div>
+        <a href="#builder" class="nav-link">1. Конструктор программы</a>
+    </aside>
+
+    <main class="main" id="builder">
+        <section class="hero">
+            <h1>Персональная программа тренировок на каждую группу мышц</h1>
+            <p>Ответь на 4 вопроса — подберем упражнения, подходы и отдых под твою цель и инвентарь.</p>
+            <button class="btn-primary" onclick="document.getElementById('quiz').style.display='block'">Составь свою программу тренировок</button>
+        </section>
+
+        <section id="quiz" class="quiz-section">
+            <div class="step-card">
+                <div class="step-header">1. Твои параметры</div>
+                <div class="inputs-grid">
+                    <div><label>Пол</label><select id="gender"><option value="Мужской">Мужской</option><option value="Женский">Женский</option></select></div>
+                    <div><label>Возраст</label><input type="number" id="age" value="25"></div>
+                    <div><label>Рост (см)</label><input type="number" id="height" value="178"></div>
+                    <div><label>Вес (кг)</label><input type="number" id="weight" value="75"></div>
+                </div>
+            </div>
+
+            <div class="step-card">
+                <div class="step-header">2. Цель тренировок</div>
+                <div class="options-grid" id="goal-options">
+                    <div class="option-card active" onclick="selectGoal(this, 'mass')"><strong>🏋️ Набор массы</strong><div class="option-desc">6–7 упражнений, 8–12 повторений</div></div>
+                    <div class="option-card" onclick="selectGoal(this, 'cut')"><strong>🔥 Сушка и похудение</strong><div class="option-desc">5–6 упражнений, 12–15 повторений</div></div>
+                    <div class="option-card" onclick="selectGoal(this, 'tone')"><strong>⚡ Поддержание формы</strong><div class="option-desc">4–5 упражнений, тонус и здоровье</div></div>
+                </div>
+            </div>
+
+            <div class="step-card">
+                <div class="step-header">3. Формат и дни в неделю</div>
+                <div class="options-grid" id="format-options">
+                    <div class="option-card active" onclick="selectFormat(this, 'fullbody', 3)">
+                        <strong>🧬 Всё тело (Full Body)</strong>
+                        <div class="option-desc">Все группы мышц за одну тренировку.</div>
+                        <div class="days-selector" onclick="event.stopPropagation()">
+                            <button class="day-btn" onclick="selectDays(this, 2)">2 раза</button>
+                            <button class="day-btn selected" onclick="selectDays(this, 3)">3 раза</button>
+                            <button class="day-btn" onclick="selectDays(this, 4)">4 раза</button>
+                        </div>
+                    </div>
+                    <div class="option-card" onclick="selectFormat(this, 'upperlower', 4)">
+                        <strong>⚖️ Верх / Низ</strong>
+                        <div class="option-desc">Чередование верха и низа тела.</div>
+                        <div class="days-selector" onclick="event.stopPropagation()">
+                            <button class="day-btn" onclick="selectDays(this, 3)">3 раза</button>
+                            <button class="day-btn selected" onclick="selectDays(this, 4)">4 раза</button>
+                            <button class="day-btn" onclick="selectDays(this, 5)">5 раз</button>
+                        </div>
+                    </div>
+                    <div class="option-card" onclick="selectFormat(this, 'split', 4)">
+                        <strong>🎯 Классический Сплит</strong>
+                        <div class="option-desc">Прицельная проработка 1–2 групп мышц.</div>
+                        <div class="days-selector" onclick="event.stopPropagation()">
+                            <button class="day-btn selected" onclick="selectDays(this, 4)">4 раза</button>
+                            <button class="day-btn" onclick="selectDays(this, 5)">5 раз</button>
+                            <button class="day-btn" onclick="selectDays(this, 6)">6 раз</button>
+                            <button class="day-btn" onclick="selectDays(this, 7)">7 раз</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step-card">
+                <div class="step-header">4. Место тренировок</div>
+                <div class="options-grid" id="location-options">
+                    <div class="option-card active" onclick="selectLocation(this, 'gym')"><strong>🏢 Тренажерный зал</strong><div class="option-desc">Штанги, гантели и тренажеры.</div></div>
+                    <div class="option-card" onclick="selectLocation(this, 'home')"><strong>🏠 Дом или квартира</strong><div class="option-desc">Выбор своего инвентаря.</div></div>
+                </div>
+            </div>
+
+            <div class="step-card" id="equipment-card" style="display:none;">
+                <div class="step-header">4.1 Выбери инвентарь</div>
+                <button class="equip-btn active" data-val="bodyweight" onclick="toggleEquip(this)">Собственный вес</button>
+                <button class="equip-btn" data-val="dumbbells" onclick="toggleEquip(this)">Гантели</button>
+                <button class="equip-btn" data-val="pullup" onclick="toggleEquip(this)">Турник</button>
+                <button class="equip-btn" data-val="dips" onclick="toggleEquip(this)">Брусья</button>
+                <button class="equip-btn" data-val="bands" onclick="toggleEquip(this)">Резинки</button>
+            </div>
+
+            <button class="btn-primary" style="width:100%;" onclick="generateWorkout()">Создать свою программу тренировок</button>
+        </section>
+
+        <section id="result" class="result-section">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px;">
+                <div><h2>Программа SplitWeaver</h2><p id="summary-text" style="color:var(--muted);font-size:14px;"></p></div>

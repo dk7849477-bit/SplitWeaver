@@ -1,0 +1,84 @@
+<script>
+    let state = { goal: 'mass', format: 'fullbody', days: 3, location: 'gym', equipment: ['bodyweight'] };
+    let lastText = "";
+
+    function selectGoal(el, val) {
+        document.querySelectorAll('#goal-options .option-card').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+        state.goal = val;
+    }
+
+    function selectFormat(el, val, defDays) {
+        document.querySelectorAll('#format-options .option-card').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+        state.format = val;
+        state.days = defDays;
+        el.querySelectorAll('.day-btn').forEach(b => b.classList.remove('selected'));
+        const target = Array.from(el.querySelectorAll('.day-btn')).find(b => b.innerText.startsWith(defDays));
+        if (target) target.classList.add('selected');
+    }
+
+    function selectDays(btn, days) {
+        btn.parentElement.querySelectorAll('.day-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.days = days;
+    }
+
+    function selectLocation(el, val) {
+        document.querySelectorAll('#location-options .option-card').forEach(c => c.classList.remove('active'));
+        el.classList.add('active');
+        state.location = val;
+        document.getElementById('equipment-card').style.display = (val === 'home') ? 'block' : 'none';
+    }
+
+    function toggleEquip(btn) {
+        btn.classList.toggle('active');
+        state.equipment = Array.from(document.querySelectorAll('.equip-btn.active')).map(b => b.dataset.val);
+        if (!state.equipment.length) {
+            btn.classList.add('active');
+            state.equipment = [btn.dataset.val];
+        }
+    }
+
+    async function generateWorkout() {
+        const payload = {
+            ...state,
+            gender: document.getElementById('gender').value,
+            age: document.getElementById('age').value,
+            height: document.getElementById('height').value,
+            weight: document.getElementById('weight').value
+        };
+        const res = await fetch('/api/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        document.getElementById('summary-text').innerText = data.summary;
+        lastText = data.raw_text;
+
+        const cont = document.getElementById('schedule-container');
+        cont.innerHTML = data.schedule.map(d => `
+            <div class="day-block">
+                <h3 style="color:var(--accent);margin-bottom:10px;">${d.title}</h3>
+                ${d.exercises.map(e => `
+                    <div class="ex-item">
+                        <span><strong>${e.name}</strong></span>
+                        <span style="color:var(--muted)">${e.sets} | Отдых: ${e.rest}</span>
+                    </div>
+                `).join('')}
+            </div>
+        `).join('');
+
+        const resSec = document.getElementById('result');
+        resSec.style.display = 'block';
+        resSec.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function downloadProgram() {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([lastText], { type: 'text/plain;charset=utf-8' }));
+        a.download = 'SplitWeaver_Program.txt';
+        a.click();
+    }
+</script>

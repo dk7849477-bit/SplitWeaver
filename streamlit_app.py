@@ -14,19 +14,49 @@ st.markdown("""
         padding-top: 1.5rem;
         padding-bottom: 3rem;
     }
+    .main-banner-img {
+        width: 100%;
+        height: 240px;
+        border-radius: 16px;
+        background: linear-gradient(120deg, #0f172a 0%, #1d4ed8 55%, #0ea5e9 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        margin-bottom: 1.2rem;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+        border: 1px solid rgba(255,255,255,0.15);
+        text-align: center;
+    }
+    .main-banner-icon {
+        font-size: 4rem;
+        line-height: 1.1;
+        margin-bottom: 0.4rem;
+    }
+    .main-banner-label {
+        font-size: 1.6rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+    }
+    .main-banner-sub {
+        font-size: 0.95rem;
+        color: #e2e8f0;
+        margin-top: 0.25rem;
+    }
     .hero-box {
-        background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-        padding: 2.2rem;
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+        padding: 1.8rem 2rem;
         border-radius: 16px;
         color: white;
         margin-bottom: 1.5rem;
-        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
-        border: 1px solid rgba(255,255,255,0.12);
+        border: 1px solid rgba(255,255,255,0.1);
     }
     .hero-box h1 {
         color: #ffffff;
         margin-bottom: 0.5rem;
-        font-size: 2.1rem;
+        font-size: 1.9rem;
     }
     .hero-box p {
         color: #cbd5e1;
@@ -79,7 +109,6 @@ st.markdown("""
     }
 </style>
 """, unsafe_allow_html=True)
-
 def render_card(bg1, bg2, icon, title, sub=""):
     st.markdown(f"""
     <div class="visual-card" style="background: linear-gradient(135deg, {bg1} 0%, {bg2} 100%);">
@@ -99,23 +128,28 @@ for k, v in defaults.items():
     if k not in st.session_state:
         st.session_state[k] = v
 
+# Боковая панель с пунктом «Навигация по странице»
 with st.sidebar:
-    render_card("#1e293b", "#0f172a", "⚡", "SPLITWEAVER", "Твой персональный тренер")
-    st.title("🏋️ SplitWeaver")
-    st.caption("Персональный генератор тренировочных сплитов и расчёта нагрузки.")
+    render_card("#1e293b", "#0f172a", "⚡", "SPLITWEAVER", "Умный подбор тренировок")
+    st.title("SplitWeaver")
+    st.caption("Персональный генератор тренировочных сплитов.")
     st.divider()
-    st.markdown("### Быстрая навигация")
-    st.markdown("- [1. Параметры тела](#step-1)")
-    st.markdown("- [2. Цель тренировок](#step-2)")
-    st.markdown("- [3. Формат и график](#step-3)")
-    st.markdown("- [4. Место и инвентарь](#step-4)")
+    st.markdown("**Навигация по странице**")
+    st.markdown("1. [Конструктор программы](#konstruktor-programmy)")
     st.divider()
     st.info("💡 **Совет:** Меняйте программу каждые 6–8 недель для стабильного прогресса.")
 
+# Главный экран: большая картинка-баннер, описание и кнопка запуска теста
 st.markdown("""
-<div class="hero-box">
-    <h1>🏋️‍♂️ Персональная программа тренировок на каждую группу мышц</h1>
-    <p>Укажи свои антропометрические данные, выбери цель и доступный инвентарь — алгоритм подберёт упражнения, рассчитает калораж и соберёт готовый план.</p>
+<div class="main-banner-img">
+    <div class="main-banner-icon">🏋️‍♂️🔥</div>
+    <div class="main-banner-label">SPLITWEAVER TRAINING</div>
+    <div class="main-banner-sub">Твой персональный алгоритм построения тренировок</div>
+</div>
+
+<div class="hero-box" id="konstruktor-programmy">
+    <h1>Персональная программа тренировок на каждую группу мышц</h1>
+    <p>Укажи свои параметры, выбери цель, график и доступный инвентарь — алгоритм соберет сбалансированный план и подготовит файл для скачивания.</p>
 </div>
 """, unsafe_allow_html=True)
 

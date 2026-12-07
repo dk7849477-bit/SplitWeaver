@@ -89,6 +89,7 @@ def render_card(bg1, bg2, icon, title, sub=""):
     </div>
     """, unsafe_allow_html=True)
 defaults = {
+    "quiz_started": False,
     "gender": "Мужской",
     "goal": "mass",
     "fmt": "fullbody",
@@ -117,231 +118,239 @@ st.markdown("""
     <p>Укажи свои антропометрические данные, выбери цель и доступный инвентарь — алгоритм подберёт упражнения, рассчитает калораж и соберёт готовый план.</p>
 </div>
 """, unsafe_allow_html=True)
-# Шаг 1. Параметры тела
-st.subheader("1. Твои параметры", anchor="step-1")
-g_col1, g_col2, param_col = st.columns([1, 1, 2], gap="medium")
 
-with g_col1:
-    with st.container(border=True):
-        render_card("#1e3a8a", "#2563eb", "🧔🏻‍♂️", "Мужской профиль", "Сила и гипертрофия")
-        is_m = st.session_state.gender == "Мужской"
-        if st.button("👨 Мужской" + (" ✓" if is_m else ""), type="primary" if is_m else "secondary", use_container_width=True):
-            st.session_state.gender = "Мужской"
-            st.rerun()
+if not st.session_state.quiz_started:
+    if st.button("🚀 Составь свою программу тренировок", type="primary", use_container_width=True):
+        st.session_state.quiz_started = True
+        st.rerun()
+if st.session_state.quiz_started:
+    st.divider()
 
-with g_col2:
-    with st.container(border=True):
-        render_card("#831843", "#db2777", "👩🏻", "Женский профиль", "Тонус и рельеф")
-        is_f = st.session_state.gender == "Женский"
-        if st.button("👩 Женский" + (" ✓" if is_f else ""), type="primary" if is_f else "secondary", use_container_width=True):
-            st.session_state.gender = "Женский"
-            st.rerun()
+    # Шаг 1. Параметры тела
+    st.subheader("1. Твои параметры", anchor="step-1")
+    g_col1, g_col2, param_col = st.columns([1, 1, 2], gap="medium")
 
-with param_col:
-    with st.container(border=True):
-        st.markdown("**📊 Антропометрия**")
-        age = st.slider("Возраст (лет)", min_value=14, max_value=80, value=25)
-        height = st.slider("Рост (см)", min_value=130, max_value=220, value=178)
-        weight = st.slider("Вес (кг)", min_value=40, max_value=200, value=75)
-
-st.divider()
-
-# Шаг 2. Цель тренировок
-st.subheader("2. Главная цель тренировок", anchor="step-2")
-goal_cols = st.columns(3, gap="medium")
-goals_data = [
-    ("mass", "🔥 Набор мышечной массы", "Акцент на гипертрофию: 6–7 упражнений, 8–12 повторений, отдых до 2 минут.", ("#7c2d12", "#ea580c", "💪", "Набор массы", "8–12 повторений")),
-    ("cut", "⚡ Сушка и рельеф", "Высокая плотность тренировки: 5–6 упражнений, 12–15 повторений, короткий отдых.", ("#991b1b", "#dc2626", "🔥", "Сушка и рельеф", "12–15 повторений")),
-    ("maintain", "🌿 Поддержание формы", "Тонус и здоровье суставов: 4–5 базовых упражнений в комфортном темпе.", ("#065f46", "#059669", "🌿", "Поддержание формы", "Баланс и тонус"))
-]
-
-for col, (g_key, g_title, g_desc, card_args) in zip(goal_cols, goals_data):
-    with col:
+    with g_col1:
         with st.container(border=True):
-            render_card(*card_args)
-            selected = st.session_state.goal == g_key
-            if st.button(g_title + (" ✓" if selected else ""), key=f"btn_{g_key}", type="primary" if selected else "secondary", use_container_width=True):
-                st.session_state.goal = g_key
+            render_card("#1e3a8a", "#2563eb", "🧔🏻‍♂️", "Мужской профиль", "Сила и гипертрофия")
+            is_m = st.session_state.gender == "Мужской"
+            if st.button("👨 Мужской" + (" ✓" if is_m else ""), type="primary" if is_m else "secondary", use_container_width=True):
+                st.session_state.gender = "Мужской"
                 st.rerun()
-            st.caption(g_desc)
 
-st.divider()
-
-# Шаг 3. Формат и частота
-st.subheader("3. Формат и частота тренировок", anchor="step-3")
-fmt_cols = st.columns(3, gap="medium")
-fmts_data = [
-    ("fullbody", "🧬 Full Body (Всё тело)", "Идеально для новичков и 2–4 тренировок в неделю. Все мышцы работают за одну сессию.", ("#312e81", "#4f46e5", "🧬", "Full Body", "Всё тело за тренировку")),
-    ("upperlower", "⚖️ Upper / Lower (Верх / Низ)", "Оптимальный баланс нагрузки и восстановления при 3–5 тренировках в неделю.", ("#1e40af", "#0284c7", "⚖️", "Upper / Lower", "Чередование верха и низа")),
-    ("split", "🎯 Классический Сплит", "Глубокая прицельная проработка 1–2 мышечных групп за тренировку (4–7 дней).", ("#581c87", "#9333ea", "🎯", "Классический сплит", "1–2 группы за день"))
-]
-
-for col, (f_key, f_title, f_desc, card_args) in zip(fmt_cols, fmts_data):
-    with col:
+    with g_col2:
         with st.container(border=True):
-            render_card(*card_args)
-            selected = st.session_state.fmt == f_key
-            if st.button(f_title + (" ✓" if selected else ""), key=f"btn_{f_key}", type="primary" if selected else "secondary", use_container_width=True):
-                st.session_state.fmt = f_key
+            render_card("#831843", "#db2777", "👩🏻", "Женский профиль", "Тонус и рельеф")
+            is_f = st.session_state.gender == "Женский"
+            if st.button("👩 Женский" + (" ✓" if is_f else ""), type="primary" if is_f else "secondary", use_container_width=True):
+                st.session_state.gender = "Женский"
                 st.rerun()
-            st.caption(f_desc)
 
-fmt_code = st.session_state.fmt
-with st.container(border=True):
-    if fmt_code == "fullbody":
-        days = st.radio("📅 Сколько раз в неделю планируешь тренироваться?", [2, 3, 4], index=1, horizontal=True)
-    elif fmt_code == "upperlower":
-        days = st.radio("📅 Сколько раз в неделю планируешь тренироваться?", [3, 4, 5], index=1, horizontal=True)
-    else:
-        days = st.radio("📅 Сколько раз в неделю планируешь тренироваться?", [4, 5, 6, 7], index=0, horizontal=True)
-
-st.divider()
-
-# Шаг 4. Место и инвентарь
-st.subheader("4. Где будешь тренироваться?", anchor="step-4")
-loc_cols = st.columns(2, gap="medium")
-locs_data = [
-    ("Тренажерный зал", "Полный доступ к штангам, гантелям, блочным рамам и тренажёрам.", ("#1f2937", "#374151", "🏢", "Тренажерный зал", "Штанги, гантели и тренажёры")),
-    ("Дом или квартира", "Адаптивная программа под собственный вес или домашний инвентарь.", ("#0f766e", "#14b8a6", "🏠", "Дом или квартира", "Свой вес и домашний инвентарь"))
-]
-
-for col, (l_title, l_desc, card_args) in zip(loc_cols, locs_data):
-    with col:
+    with param_col:
         with st.container(border=True):
-            render_card(*card_args)
-            selected = st.session_state.location == l_title
-            if st.button(("🏢 " if "зал" in l_title else "🏠 ") + l_title + (" ✓" if selected else ""), key=f"btn_{l_title}", type="primary" if selected else "secondary", use_container_width=True):
-                st.session_state.location = l_title
-                st.rerun()
-            st.caption(l_desc)
-
-location_choice = st.session_state.location
-equipment = ["bodyweight"]
-if location_choice == "Дом или квартира":
-    with st.container(border=True):
-        st.markdown("**🎒 Выбери доступный домашний инвентарь:**")
-        eq_map = {
-            "Собственный вес": "bodyweight",
-            "Гантели": "dumbbells",
-            "Турник": "pullup",
-            "Брусья": "dips",
-            "Фитнес-резинки": "bands"
-        }
-        selected_labels = st.multiselect(
-            "Инвентарь:",
-            list(eq_map.keys()),
-            default=["Собственный вес", "Гантели"],
-            label_visibility="collapsed"
-        )
-        equipment = [eq_map[lbl] for lbl in selected_labels] or ["bodyweight"]
-def pick_exercises(loc, eq_list, muscle, count):
-    pool = []
-    if loc == "Тренажерный зал":
-        pool = EXERCISES_DB["gym"].get(muscle, [])
-    else:
-        for eq in eq_list:
-            pool.extend(EXERCISES_DB["home"].get(eq, {}).get(muscle, []))
-        if not pool:
-            pool = EXERCISES_DB["home"]["bodyweight"].get(muscle, [])
-    unique_pool = list(dict.fromkeys(pool))
-    return [unique_pool[i % len(unique_pool)] for i in range(count)]
-
-st.write("")
-
-if st.button("🚀 Сгенерировать персональную программу", type="primary", use_container_width=True):
-    if st.session_state.goal == "mass":
-        sets_str, rest_str, target_count, goal_label = "4 подхода × 8–12 повторений", "90–120 сек", 7, "Набор мышечной массы"
-        cal_mult, prot_mult = 35, 1.8
-    elif st.session_state.goal == "cut":
-        sets_str, rest_str, target_count, goal_label = "4 подхода × 12–15 повторений", "45–60 сек", 6, "Сушка и жиросжигание"
-        cal_mult, prot_mult = 24, 2.0
-    else:
-        sets_str, rest_str, target_count, goal_label = "3 подхода × 12–15 повторений", "60–90 сек", 5, "Поддержание формы"
-        cal_mult, prot_mult = 29, 1.5
-
-    bmi = round(weight / ((height / 100) ** 2), 1)
-    est_calories = int(weight * cal_mult * (1.05 if st.session_state.gender == "Мужской" else 0.95))
-    est_protein = int(weight * prot_mult)
-
-    schedule = []
-    if fmt_code == "fullbody":
-        muscles_order = ["legs", "chest", "back", "shoulders", "arms", "core", "legs"]
-        for d in range(1, days + 1):
-            day_exs = []
-            for idx in range(target_count):
-                m = muscles_order[(idx + d - 1) % len(muscles_order)]
-                exs = pick_exercises(location_choice, equipment, m, d)
-                day_exs.append((exs[(d - 1) % len(exs)], sets_str, rest_str))
-            schedule.append((f"День {d}: Full Body", day_exs))
-    elif fmt_code == "upperlower":
-        for d in range(1, days + 1):
-            is_upper = (d % 2 == 1)
-            day_exs = []
-            title = f"День {d}: Верх тела" if is_upper else f"День {d}: Низ тела и Кор"
-            groups = [("chest", 2), ("back", 2), ("shoulders", 1), ("arms", 2)] if is_upper else [("legs", 5), ("core", 2)]
-            for m, cnt in groups:
-                for ex in pick_exercises(location_choice, equipment, m, cnt):
-                    if len(day_exs) < target_count:
-                        day_exs.append((ex, sets_str, rest_str))
-            schedule.append((title, day_exs))
-    else:
-        split_templates = [
-            ("Грудь и Трицепс", [("chest", 4), ("arms", 3)]),
-            ("Спина и Бицепс", [("back", 4), ("arms", 3)]),
-            ("Ноги и Ягодицы", [("legs", 6), ("core", 1)]),
-            ("Плечи и Пресс", [("shoulders", 5), ("core", 2)]),
-            ("Верх тела (База)", [("chest", 2), ("back", 3), ("shoulders", 2)]),
-            ("Руки и Дельты", [("arms", 4), ("shoulders", 3)]),
-            ("Ноги и Кор", [("legs", 5), ("core", 2)])
-        ]
-        for d in range(days):
-            t_name, groups = split_templates[d % len(split_templates)]
-            day_exs = []
-            for m, cnt in groups:
-                for ex in pick_exercises(location_choice, equipment, m, cnt):
-                    if len(day_exs) < target_count:
-                        day_exs.append((ex, sets_str, rest_str))
-            schedule.append((f"День {d + 1}: {t_name}", day_exs))
+            st.markdown("**📊 Антропометрия**")
+            age = st.slider("Возраст (лет)", min_value=14, max_value=80, value=25)
+            height = st.slider("Рост (см)", min_value=130, max_value=220, value=178)
+            weight = st.slider("Вес (кг)", min_value=40, max_value=200, value=75)
 
     st.divider()
-    st.subheader("✅ Твоя программа SplitWeaver готова")
 
-    m1, m2, m3, m4 = st.columns(4)
-    m1.metric("Индекс массы тела (ИМТ)", f"{bmi}")
-    m2.metric("Ориентир калорий", f"~{est_calories} ккал/день")
-    m3.metric("Норма белка", f"~{est_protein} г/день")
-    m4.metric("Тренировок в неделю", f"{days} дн.")
-
-    summary = f"Цель: {goal_label} | Формат: {fmt_code.upper()} ({days} дн/нед) | Место: {location_choice}"
-    st.info(f"**Параметры плана:** {summary}\n\n🔥 **Перед каждой тренировкой:** 5–7 минут лёгкого кардио и суставная разминка.")
-
-    raw_lines = [
-        "=== SPLITWEAVER: ПЕРСОНАЛЬНАЯ ПРОГРАММА ТРЕНИРОВОК ===",
-        f"Профиль: {st.session_state.gender}, {age} лет, {height} см, {weight} кг (ИМТ: {bmi})",
-        f"Питание (ориентир): ~{est_calories} ккал/день, белок ~{est_protein} г/день",
-        summary, "=" * 58, ""
+    # Шаг 2. Цель тренировок
+    st.subheader("2. Главная цель тренировок", anchor="step-2")
+    goal_cols = st.columns(3, gap="medium")
+    goals_data = [
+        ("mass", "🔥 Набор мышечной массы", "Акцент на гипертрофию: 6–7 упражнений, 8–12 повторений, отдых до 2 минут.", ("#7c2d12", "#ea580c", "💪", "Набор массы", "8–12 повторений")),
+        ("cut", "⚡ Сушка и рельеф", "Высокая плотность тренировки: 5–6 упражнений, 12–15 повторений, короткий отдых.", ("#991b1b", "#dc2626", "🔥", "Сушка и рельеф", "12–15 повторений")),
+        ("maintain", "🌿 Поддержание формы", "Тонус и здоровье суставов: 4–5 базовых упражнений в комфортном темпе.", ("#065f46", "#059669", "🌿", "Поддержание формы", "Баланс и тонус"))
     ]
 
-    tabs = st.tabs([title for title, _ in schedule])
-    for tab, (title, exs) in zip(tabs, schedule):
-        with tab:
-            raw_lines.append(title)
-            for i, (name, s, r) in enumerate(exs, 1):
-                st.markdown(f"""
-                <div class="ex-card">
-                    <div class="ex-title">{i}. {name}</div>
-                    <div class="ex-meta">📊 <b>Объём:</b> {s} &nbsp;&nbsp;|&nbsp;&nbsp; ⏱ <b>Отдых:</b> {r}</div>
-                </div>
-                """, unsafe_allow_html=True)
-                raw_lines.append(f"  {i}. {name} — {s} (Отдых: {r})")
-            raw_lines.append("")
+    for col, (g_key, g_title, g_desc, card_args) in zip(goal_cols, goals_data):
+        with col:
+            with st.container(border=True):
+                render_card(*card_args)
+                selected = st.session_state.goal == g_key
+                if st.button(g_title + (" ✓" if selected else ""), key=f"btn_{g_key}", type="primary" if selected else "secondary", use_container_width=True):
+                    st.session_state.goal = g_key
+                    st.rerun()
+                st.caption(g_desc)
+
+    st.divider()
+
+    # Шаг 3. Формат и частота
+    st.subheader("3. Формат и частота тренировок", anchor="step-3")
+    fmt_cols = st.columns(3, gap="medium")
+    fmts_data = [
+        ("fullbody", "🧬 Full Body (Всё тело)", "Идеально для новичков и 2–4 тренировок в неделю. Все мышцы работают за одну сессию.", ("#312e81", "#4f46e5", "🧬", "Full Body", "Всё тело за тренировку")),
+        ("upperlower", "⚖️ Upper / Lower (Верх / Низ)", "Оптимальный баланс нагрузки и восстановления при 3–5 тренировках в неделю.", ("#1e40af", "#0284c7", "⚖️", "Upper / Lower", "Чередование верха и низа")),
+        ("split", "🎯 Классический Сплит", "Глубокая прицельная проработка 1–2 мышечных групп за тренировку (4–7 дней).", ("#581c87", "#9333ea", "🎯", "Классический сплит", "1–2 группы за день"))
+    ]
+
+    for col, (f_key, f_title, f_desc, card_args) in zip(fmt_cols, fmts_data):
+        with col:
+            with st.container(border=True):
+                render_card(*card_args)
+                selected = st.session_state.fmt == f_key
+                if st.button(f_title + (" ✓" if selected else ""), key=f"btn_{f_key}", type="primary" if selected else "secondary", use_container_width=True):
+                    st.session_state.fmt = f_key
+                    st.rerun()
+                st.caption(f_desc)
+
+    fmt_code = st.session_state.fmt
+    with st.container(border=True):
+        if fmt_code == "fullbody":
+            days = st.radio("📅 Сколько раз в неделю планируешь тренироваться?", [2, 3, 4], index=1, horizontal=True)
+        elif fmt_code == "upperlower":
+            days = st.radio("📅 Сколько раз в неделю планируешь тренироваться?", [3, 4, 5], index=1, horizontal=True)
+        else:
+            days = st.radio("📅 Сколько раз в неделю планируешь тренироваться?", [4, 5, 6, 7], index=0, horizontal=True)
+
+    st.divider()
+
+    # Шаг 4. Место и инвентарь
+    st.subheader("4. Где будешь тренироваться?", anchor="step-4")
+    loc_cols = st.columns(2, gap="medium")
+    locs_data = [
+        ("Тренажерный зал", "Полный доступ к штангам, гантелям, блочным рамам и тренажёрам.", ("#1f2937", "#374151", "🏢", "Тренажерный зал", "Штанги, гантели и тренажёры")),
+        ("Дом или квартира", "Адаптивная программа под собственный вес или домашний инвентарь.", ("#0f766e", "#14b8a6", "🏠", "Дом или квартира", "Свой вес и домашний инвентарь"))
+    ]
+
+    for col, (l_title, l_desc, card_args) in zip(loc_cols, locs_data):
+        with col:
+            with st.container(border=True):
+                render_card(*card_args)
+                selected = st.session_state.location == l_title
+                if st.button(("🏢 " if "зал" in l_title else "🏠 ") + l_title + (" ✓" if selected else ""), key=f"btn_{l_title}", type="primary" if selected else "secondary", use_container_width=True):
+                    st.session_state.location = l_title
+                    st.rerun()
+                st.caption(l_desc)
+
+    location_choice = st.session_state.location
+    equipment = ["bodyweight"]
+    if location_choice == "Дом или квартира":
+        with st.container(border=True):
+            st.markdown("**🎒 Выбери доступный домашний инвентарь:**")
+            eq_map = {
+                "Собственный вес": "bodyweight",
+                "Гантели": "dumbbells",
+                "Турник": "pullup",
+                "Брусья": "dips",
+                "Фитнес-резинки": "bands"
+            }
+            selected_labels = st.multiselect(
+                "Инвентарь:",
+                list(eq_map.keys()),
+                default=["Собственный вес", "Гантели"],
+                label_visibility="collapsed"
+            )
+            equipment = [eq_map[lbl] for lbl in selected_labels] or ["bodyweight"]
+    def pick_exercises(loc, eq_list, muscle, count):
+        pool = []
+        if loc == "Тренажерный зал":
+            pool = EXERCISES_DB["gym"].get(muscle, [])
+        else:
+            for eq in eq_list:
+                pool.extend(EXERCISES_DB["home"].get(eq, {}).get(muscle, []))
+            if not pool:
+                pool = EXERCISES_DB["home"]["bodyweight"].get(muscle, [])
+        unique_pool = list(dict.fromkeys(pool))
+        return [unique_pool[i % len(unique_pool)] for i in range(count)]
 
     st.write("")
-    st.download_button(
-        label="⬇ Скачать готовую программу (.txt)",
-        data="\n".join(raw_lines),
-        file_name="SplitWeaver_Program.txt",
-        mime="text/plain",
-        type="primary",
-        use_container_width=True
-    )
+
+    if st.button("🚀 Сгенерировать персональную программу", type="primary", use_container_width=True):
+        if st.session_state.goal == "mass":
+            sets_str, rest_str, target_count, goal_label = "4 подхода × 8–12 повторений", "90–120 сек", 7, "Набор мышечной массы"
+            cal_mult, prot_mult = 35, 1.8
+        elif st.session_state.goal == "cut":
+            sets_str, rest_str, target_count, goal_label = "4 подхода × 12–15 повторений", "45–60 сек", 6, "Сушка и жиросжигание"
+            cal_mult, prot_mult = 24, 2.0
+        else:
+            sets_str, rest_str, target_count, goal_label = "3 подхода × 12–15 повторений", "60–90 сек", 5, "Поддержание формы"
+            cal_mult, prot_mult = 29, 1.5
+
+        bmi = round(weight / ((height / 100) ** 2), 1)
+        est_calories = int(weight * cal_mult * (1.05 if st.session_state.gender == "Мужской" else 0.95))
+        est_protein = int(weight * prot_mult)
+
+        schedule = []
+        if fmt_code == "fullbody":
+            muscles_order = ["legs", "chest", "back", "shoulders", "arms", "core", "legs"]
+            for d in range(1, days + 1):
+                day_exs = []
+                for idx in range(target_count):
+                    m = muscles_order[(idx + d - 1) % len(muscles_order)]
+                    exs = pick_exercises(location_choice, equipment, m, d)
+                    day_exs.append((exs[(d - 1) % len(exs)], sets_str, rest_str))
+                schedule.append((f"День {d}: Full Body", day_exs))
+        elif fmt_code == "upperlower":
+            for d in range(1, days + 1):
+                is_upper = (d % 2 == 1)
+                day_exs = []
+                title = f"День {d}: Верх тела" if is_upper else f"День {d}: Низ тела и Кор"
+                groups = [("chest", 2), ("back", 2), ("shoulders", 1), ("arms", 2)] if is_upper else [("legs", 5), ("core", 2)]
+                for m, cnt in groups:
+                    for ex in pick_exercises(location_choice, equipment, m, cnt):
+                        if len(day_exs) < target_count:
+                            day_exs.append((ex, sets_str, rest_str))
+                schedule.append((title, day_exs))
+        else:
+            split_templates = [
+                ("Грудь и Трицепс", [("chest", 4), ("arms", 3)]),
+                ("Спина и Бицепс", [("back", 4), ("arms", 3)]),
+                ("Ноги и Ягодицы", [("legs", 6), ("core", 1)]),
+                ("Плечи и Пресс", [("shoulders", 5), ("core", 2)]),
+                ("Верх тела (База)", [("chest", 2), ("back", 3), ("shoulders", 2)]),
+                ("Руки и Дельты", [("arms", 4), ("shoulders", 3)]),
+                ("Ноги и Кор", [("legs", 5), ("core", 2)])
+            ]
+            for d in range(days):
+                t_name, groups = split_templates[d % len(split_templates)]
+                day_exs = []
+                for m, cnt in groups:
+                    for ex in pick_exercises(location_choice, equipment, m, cnt):
+                        if len(day_exs) < target_count:
+                            day_exs.append((ex, sets_str, rest_str))
+                schedule.append((f"День {d + 1}: {t_name}", day_exs))
+
+        st.divider()
+        st.subheader("✅ Твоя программа SplitWeaver готова")
+
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("Индекс массы тела (ИМТ)", f"{bmi}")
+        m2.metric("Ориентир калорий", f"~{est_calories} ккал/день")
+        m3.metric("Норма белка", f"~{est_protein} г/день")
+        m4.metric("Тренировок в неделю", f"{days} дн.")
+
+        summary = f"Цель: {goal_label} | Формат: {fmt_code.upper()} ({days} дн/нед) | Место: {location_choice}"
+        st.info(f"**Параметры плана:** {summary}\n\n🔥 **Перед каждой тренировкой:** 5–7 минут лёгкого кардио и суставная разминка.")
+
+        raw_lines = [
+            "=== SPLITWEAVER: ПЕРСОНАЛЬНАЯ ПРОГРАММА ТРЕНИРОВОК ===",
+            f"Профиль: {st.session_state.gender}, {age} лет, {height} см, {weight} кг (ИМТ: {bmi})",
+            f"Питание (ориентир): ~{est_calories} ккал/день, белок ~{est_protein} г/день",
+            summary, "=" * 58, ""
+        ]
+
+        tabs = st.tabs([title for title, _ in schedule])
+        for tab, (title, exs) in zip(tabs, schedule):
+            with tab:
+                raw_lines.append(title)
+                for i, (name, s, r) in enumerate(exs, 1):
+                    st.markdown(f"""
+                    <div class="ex-card">
+                        <div class="ex-title">{i}. {name}</div>
+                        <div class="ex-meta">📊 <b>Объём:</b> {s} &nbsp;&nbsp;|&nbsp;&nbsp; ⏱ <b>Отдых:</b> {r}</div>
+                    </div>
+                    """, unsafe_allow_html=True)
+                    raw_lines.append(f"  {i}. {name} — {s} (Отдых: {r})")
+                raw_lines.append("")
+
+        st.write("")
+        st.download_button(
+            label="⬇ Скачать готовую программу (.txt)",
+            data="\n".join(raw_lines),
+            file_name="SplitWeaver_Program.txt",
+            mime="text/plain",
+            type="primary",
+            use_container_width=True
+        )

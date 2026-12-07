@@ -135,7 +135,7 @@ with g_col2:
         st.markdown("**Оптимальный недельный объём (рабочих подходов в неделю)**")
         volume_df = pd.DataFrame({
             "Группа мышц": ["Ноги", "Спина", "Грудь", "Плечи", "Руки", "Пресс"],
-            "Минимум":,
+            "Минимум": [10, 10, 8, 8, 6, 6],
             "Оптимум для роста": [16, 16, 14, 14, 12, 10]
         }).set_index("Группа мышц")
         st.bar_chart(volume_df, height=230)
@@ -301,7 +301,7 @@ for col, (f_key, f_title, f_desc, card_args) in zip(fmt_cols, fmts_data):
 
 fmt_code = st.session_state.fmt
 with st.container(border=True):
-    days_opts = [2, 3, 4] if fmt_code == "fullbody" else ([3, 4, 5] if fmt_code == "upperlower" else)
+    days_opts = [2, 3, 4] if fmt_code == "fullbody" else ([3, 4, 5] if fmt_code == "upperlower" else [4, 5, 6, 7])
     days = st.radio("📅 Сколько раз в неделю планируешь тренироваться?", days_opts, index=1 if fmt_code != "split" else 0, horizontal=True, key=f"radio_days_{fmt_code}")
 
 st.divider()

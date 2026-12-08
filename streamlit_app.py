@@ -3,6 +3,8 @@ import pandas as pd
 from urllib.parse import quote_plus
 from exercises import EXERCISES_DB
 
+EXERCISE_MEDIA = {}
+
 st.set_page_config(page_title="SplitWeaver — База знаний и Конструктор", page_icon="🏋️", layout="wide")
 
 st.markdown("""
@@ -51,27 +53,6 @@ st.markdown("""
     .nav-link:hover { background: rgba(59, 130, 246, 0.2); }
 </style>
 """, unsafe_allow_html=True)
-
-# Словарь с видео/фото и подсказками по технике.
-# Ключ должен совпадать с названием упражнения из EXERCISES_DB.
-EXERCISE_MEDIA = {
-    "Жим штанги лёжа": {
-        "video": "https://youtube.com",
-        "tip": "Сведите лопатки, прижмите таз к скамье и опускайте гриф к нижней части груди."
-    },
-    "Французский жим с гантелью": {
-        "video": "https://youtube.com",
-        "tip": "Локти зафиксированы и направлены строго вверх, работает только предплечье."
-    },
-    "Отжимания на брусьях (акцент на трицепс)": {
-        "video": "https://youtube.com",
-        "tip": "Держите корпус вертикально, а локти прижимайте ближе к телу."
-    },
-    "Подтягивания прямым хватом": {
-        "video": "https://youtube.com",
-        "tip": "Тянитесь грудью к перекладине, сводя лопатки в нижней и верхней точках."
-    }
-}
 
 def render_card(bg1, bg2, icon, title, sub=""):
     st.markdown(f"""
@@ -480,8 +461,8 @@ if st.button("🚀 Сгенерировать персональную прог�
                         q = quote_plus(f"{name} техника выполнения")
                         st.markdown(
                             f"🔎 **Видеоразбор не привязан вручную, но ты можешь сразу посмотреть технику:**  \n"
-                            f"• [Найти видео на YouTube](https://youtube.com{q})  \n"
-                            f"• [Найти видео в VK Видео](https://vkvideo.ru{q})"
+                            f"• [Найти видео на YouTube](https://www.youtube.com/results?search_query={q})  \n"
+                            f"• [Найти видео в VK Видео](https://vkvideo.ru/search?cQuery={q})"
                         )
 
                 raw_lines.append(f"  {i}. {name} — {s} (Отдых: {r})")

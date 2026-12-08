@@ -214,6 +214,33 @@ muscles_info = [
     }
 ]
 
+def render_muscle_visual(bg1, bg2, icon, focus_area, key_lifts):
+    st.markdown(f"""
+    <div style="
+        height: 270px; border-radius: 14px;
+        background: linear-gradient(145deg, {bg1}22 0%, {bg2}44 100%);
+        border: 1px solid {bg2}66;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        padding: 1.5rem; text-align: center;
+    ">
+        <div style="font-size: 4rem; margin-bottom: 0.6rem;">{icon}</div>
+        <div style="font-weight: 700; font-size: 1.05rem; letter-spacing: 0.5px; margin-bottom: 0.4rem;">
+            ФОКУС: {focus_area.upper()}
+        </div>
+        <div style="font-size: 0.88rem; opacity: 0.85; line-height: 1.4;">
+            <b>База:</b> {key_lifts}
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+visual_meta = {
+    "m-chest": ("🫁", "Верхний и средний пучки", "Жим лёжа, жим под углом, брусья"),
+    "m-back": ("🦅", "Широчайшие и трапеции", "Подтягивания, тяга в наклоне, тяга блока"),
+    "m-legs": ("🦵", "Квадрицепс, бицепс бедра, ягодицы", "Приседания, румынская тяга, выпады"),
+    "m-shoulders": ("🛡️", "Средняя и задняя дельты", "Армейский жим, махи в стороны, тяга к лицу"),
+    "m-arms": ("💪", "Длинная головка трицепса и бицепс", "Французский жим, подъём штанги, молотки"),
+    "m-core": ("🧱", "Прямая и поперечная мышцы", "Подъём ног в висе, планка, скручивания")
+}
 for m in muscles_info:
     st.markdown(f'<div id="{m["id"]}"></div>', unsafe_allow_html=True)
     with st.container(border=True):
@@ -229,8 +256,8 @@ for m in muscles_info:
             st.markdown(f"**💡 Главный нюанс:** {m['tips']}")
             st.info(f"**⏱ Оптимальный режим:** {m['reps']}")
         with c_img:
-            st.image(m["img"], use_container_width=True)
-
+            v_icon, v_focus, v_lifts = visual_meta[m["id"]]
+            render_muscle_visual(m["bg"][0], m["bg"][1], v_icon, v_focus, v_lifts)
 st.divider()
 st.markdown('<div id="constructor"></div>', unsafe_allow_html=True)
 st.markdown("""

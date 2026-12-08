@@ -316,7 +316,7 @@ with st.container(border=True):
     with cc_btn:
         st.link_button(
             "🥗 Подробнее ознакомиться здесь (CalorieCraft) ↗",
-            "https://streamlit.app",
+            "https://caloriecraft.streamlit.app",
             type="primary",
             use_container_width=True
         )
@@ -542,7 +542,7 @@ with res_col1:
     with st.container(border=True):
         st.markdown("#### 🥗 Питание и подсчёт")
         st.markdown(
-            "• [**CalorieCraft**](https://streamlit.app) — расчёт калорий, БЖУ и конструктор рациона  \n"
+            "• [**CalorieCraft**](https://caloriecraft.streamlit.app) — расчёт калорий, БЖУ и конструктор рациона  \n"
             "• [**FatSecret**](https://fatsecret.ru) — крупная база калорийности продуктов и дневник питания  \n"
             "• [**Мой Здоровый Рацион**](https://health-diet.ru) — подробный справочник нутриентов и витаминов"
         )

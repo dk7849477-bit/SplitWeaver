@@ -1,5 +1,6 @@
 import streamlit as st
 import pandas as pd
+from urllib.parse import quote_plus
 from exercises import EXERCISES_DB
 
 st.set_page_config(page_title="SplitWeaver — База знаний и Конструктор", page_icon="🏋️", layout="wide")
@@ -32,7 +33,7 @@ st.markdown("""
     .vc-sub { font-size: 0.82rem; color: rgba(255, 255, 255, 0.88); margin-top: 0.2rem; }
     .ex-card {
         background-color: rgba(148, 163, 184, 0.08); border-left: 4px solid #ef4444;
-        padding: 0.9rem 1.2rem; border-radius: 10px; margin-bottom: 0.65rem;
+        padding: 0.9rem 1.2rem; border-radius: 10px; margin-bottom: 0.35rem;
     }
     .ex-title { font-weight: 600; font-size: 1.05rem; margin-bottom: 0.25rem; }
     .ex-meta { font-size: 0.9rem; opacity: 0.88; }
@@ -51,6 +52,27 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
+# Словарь с видео/фото и подсказками по технике.
+# Ключ должен совпадать с названием упражнения из EXERCISES_DB.
+EXERCISE_MEDIA = {
+    "Жим штанги лёжа": {
+        "video": "https://youtube.com",
+        "tip": "Сведите лопатки, прижмите таз к скамье и опускайте гриф к нижней части груди."
+    },
+    "Французский жим с гантелью": {
+        "video": "https://youtube.com",
+        "tip": "Локти зафиксированы и направлены строго вверх, работает только предплечье."
+    },
+    "Отжимания на брусьях (акцент на трицепс)": {
+        "video": "https://youtube.com",
+        "tip": "Держите корпус вертикально, а локти прижимайте ближе к телу."
+    },
+    "Подтягивания прямым хватом": {
+        "video": "https://youtube.com",
+        "tip": "Тянитесь грудью к перекладине, сводя лопатки в нижней и верхней точках."
+    }
+}
+
 def render_card(bg1, bg2, icon, title, sub=""):
     st.markdown(f"""
     <div class="visual-card" style="background: linear-gradient(135deg, {bg1} 0%, {bg2} 100%);">
@@ -65,13 +87,27 @@ for k, v in {"gender": "Мужской", "goal": "mass", "fmt": "fullbody", "loc
         st.session_state[k] = v
 
 def pick_exercises(loc, eq_list, muscle, count):
-    pool = EXERCISES_DB["gym"].get(muscle, []) if loc == "Тренажерный зал" else [
-        ex for eq in eq_list for ex in EXERCISES_DB["home"].get(eq, {}).get(muscle, [])
-    ]
+    if loc == "Тренажерный зал":
+        pool = EXERCISES_DB["gym"].get(muscle, [])
+    else:
+        # Приоритет отдаётся выбранному инвентарю (гантели, турник, брусья, резинки)
+        gear_eq = [eq for eq in eq_list if eq != "bodyweight"]
+        gear_pool = [
+            ex for eq in gear_eq
+            for ex in EXERCISES_DB["home"].get(eq, {}).get(muscle, [])
+        ]
+        # Упражнения со своим весом добавляются в конец списка, если инвентаря не хватило
+        bw_pool = EXERCISES_DB["home"].get("bodyweight", {}).get(muscle, []) if "bodyweight" in eq_list else []
+        pool = list(dict.fromkeys(gear_pool + bw_pool))
+
     if not pool:
-        pool = EXERCISES_DB["home"]["bodyweight"].get(muscle, [])
+        pool = EXERCISES_DB["home"].get("bodyweight", {}).get(muscle, [])
+
     unique_pool = list(dict.fromkeys(pool))
+    if not unique_pool:
+        return ["Упражнение не найдено в базе"]
     return [unique_pool[i % len(unique_pool)] for i in range(count)]
+
 with st.sidebar:
     render_card("#0f172a", "#1e3a8a", "⚡", "SPLITWEAVER", "Гид и конструктор")
     st.markdown("### 🧭 Навигатор по странице")
@@ -90,6 +126,7 @@ with st.sidebar:
     """, unsafe_allow_html=True)
     st.divider()
     st.info("💡 **Совет:** Меняйте программу каждые 6–8 недель для стабильного прогресса.")
+
 st.markdown("""
 <div class="main-banner-img">
     <div class="main-banner-icon">🏋️‍♂️🔥</div>
@@ -137,15 +174,9 @@ with g_col2:
             "1. Минимум": [8, 8, 8, 6, 6, 4],
             "2. Оптимум для роста": [16, 16, 14, 14, 12, 10]
         }).set_index("Группа мышц")
-        st.bar_chart(
-            volume_df,
-            height=230,
-            stack=False,
-            color=["#38bdf8", "#10b981"]
-        )
+        st.bar_chart(volume_df, height=230, stack=False, color=["#38bdf8", "#10b981"])
         st.caption("Крупные мышечные массивы требуют большего объёма работы, чем мелкие.")
 st.divider()
-
 # --- РАЗДЕЛ 2: ОСОБЕННОСТИ КАЖДОЙ ГРУППЫ МЫШЦ ---
 st.markdown('<div id="muscles-intro"></div>', unsafe_allow_html=True)
 st.header("🧬 А теперь об особенностях каждой группы мышц")
@@ -157,7 +188,6 @@ muscles_info = [
         "title": "🫁 Грудные мышцы (Большая и малая грудные)",
         "bg": ("#7f1d1d", "#dc2626"),
         "subtitle": "Отвечают за жимовые движения и приведение руки к корпусу",
-        "img": "https://unsplash.com",
         "fibers": "Преобладают быстрые мышечные волокна (до 60%) — отлично откликаются на силовую работу с весами.",
         "tips": "Верх груди (ключичная часть) часто отстаёт. Начинайте тренировку с жима под углом 30°, а затем переходите к горизонтальным жимам и сведениям.",
         "reps": "6–10 повторений в базе, 12–15 в изоляции | Отдых: 2–3 мин"
@@ -167,7 +197,6 @@ muscles_info = [
         "title": "🦅 Мышцы спины (Широчайшие, трапеции, разгибатели)",
         "bg": ("#1e3a8a", "#0284c7"),
         "subtitle": "Формируют V-образный силуэт, ширину и толщину корпуса",
-        "img": "https://unsplash.com",
         "fibers": "Смешанный тип волокон (50/50) — требует сочетания тяжёлых тяг и многоповторной работы.",
         "tips": "Делите движения на вертикальные тяги (подтягивания, тяга верхнего блока — дают ширину) и горизонтальные тяги (тяга в наклоне, тяга к поясу — дают толщину). Тяните локтями, а не бицепсом.",
         "reps": "8–12 повторений | Отдых: 90–120 сек"
@@ -177,7 +206,6 @@ muscles_info = [
         "title": "🦵 Ноги и ягодицы (Квадрицепс, бицепс бедра, ягодичные)",
         "bg": ("#064e3b", "#059669"),
         "subtitle": "Самый крупный мышечный массив тела — фундамент гормонального отклика",
-        "img": "https://unsplash.com",
         "fibers": "Квадрицепс и ягодицы любят тяжелую базу, а задняя поверхность бедра — взрывную и растягивающую нагрузку.",
         "tips": "Обязательно включайте как коленно-доминантные движения (приседания, выпады), так и тазово-доминантные (румынская тяга, ягодичный мост).",
         "reps": "8–12 повторений (икры 15–20) | Отдых: 2–3 мин"
@@ -187,7 +215,6 @@ muscles_info = [
         "title": "🛡️ Плечи (Передний, средний и задний пучки дельт)",
         "bg": ("#4c1d95", "#7c3aed"),
         "subtitle": "Визуально расширяют верх тела и создают спортивные пропорции",
-        "img": "https://unsplash.com",
         "fibers": "Высокая доля выносливых волокон — лучше реагируют на умеренные веса и жжение.",
         "tips": "Передняя дельта активно работает в жимах на грудь, поэтому делайте главный упор на средний пучок (махи в стороны) и задний пучок (обратные разведения).",
         "reps": "12–18 повторений | Отдых: 60–90 сек"
@@ -197,7 +224,6 @@ muscles_info = [
         "title": "💪 Руки (Бицепс, трицепс и предплечья)",
         "bg": ("#7c2d12", "#d97706"),
         "subtitle": "Трицепс занимает около 60% объёма плеча, бицепс — 40%",
-        "img": "https://unsplash.com",
         "fibers": "Быстро восстанавливаются, но легко перегружаются при избытке изолирующих упражнений.",
         "tips": "Фиксируйте локти в одном положении. Для трицепса обязательно используйте упражнения с подъёмом рук над головой (французский жим) для растяжения длинной головки.",
         "reps": "10–15 повторений | Отдых: 60–75 сек"
@@ -207,7 +233,6 @@ muscles_info = [
         "title": "🧱 Пресс и мышцы кора (Прямая, косые и поперечная мышцы)",
         "bg": ("#1e293b", "#475569"),
         "subtitle": "Стабилизируют позвоночник во всех базовых упражнениях",
-        "img": "https://unsplash.com",
         "fibers": "Преимущественно медленные тонические волокна — созданы для длительного удержания напряжения.",
         "tips": "Тренируйте пресс как обычную мышцу с отягощением (скручивания на блоке, подъёмы ног в висе), а рельеф проявится при снижении процента подкожного жира.",
         "reps": "15–20 повторений или статика 45–60 сек | Отдых: 45 сек"
@@ -241,6 +266,7 @@ visual_meta = {
     "m-arms": ("💪", "Длинная головка трицепса и бицепс", "Французский жим, подъём штанги, молотки"),
     "m-core": ("🧱", "Прямая и поперечная мышцы", "Подъём ног в висе, планка, скручивания")
 }
+
 for m in muscles_info:
     st.markdown(f'<div id="{m["id"]}"></div>', unsafe_allow_html=True)
     with st.container(border=True):
@@ -331,7 +357,12 @@ for col, (f_key, f_title, f_desc, card_args) in zip(fmt_cols, fmts_data):
 
 fmt_code = st.session_state.fmt
 with st.container(border=True):
-    days_opts = [2, 3, 4] if fmt_code == "fullbody" else ([3, 4, 5] if fmt_code == "upperlower" else [4, 5, 6, 7])
+    if fmt_code == "fullbody":
+        days_opts = [2, 3, 4]
+    elif fmt_code == "upperlower":
+        days_opts = [3, 4, 5]
+    else:
+        days_opts = [4, 5, 6]
     days = st.radio("📅 Сколько раз в неделю планируешь тренироваться?", days_opts, index=1 if fmt_code != "split" else 0, horizontal=True, key=f"radio_days_{fmt_code}")
 
 st.divider()
@@ -429,7 +460,30 @@ if st.button("🚀 Сгенерировать персональную прог�
         with tab:
             raw_lines.append(title)
             for i, (name, s, r) in enumerate(exs, 1):
-                st.markdown(f'<div class="ex-card"><div class="ex-title">{i}. {name}</div><div class="ex-meta">📊 <b>Объём:</b> {s} &nbsp;&nbsp;|&nbsp;&nbsp; ⏱ <b>Отдых:</b> {r}</div></div>', unsafe_allow_html=True)
+                st.markdown(
+                    f'<div class="ex-card">'
+                    f'<div class="ex-title">{i}. {name}</div>'
+                    f'<div class="ex-meta">📊 <b>Объём:</b> {s} &nbsp;&nbsp;|&nbsp;&nbsp; ⏱ <b>Отдых:</b> {r}</div>'
+                    f'</div>',
+                    unsafe_allow_html=True
+                )
+
+                media = EXERCISE_MEDIA.get(name, {})
+                with st.expander(f"🎬 Техника выполнения: {name}"):
+                    if "tip" in media:
+                        st.write(f"**Ключевой акцент:** {media['tip']}")
+                    if "video" in media:
+                        st.video(media["video"])
+                    elif "image" in media:
+                        st.image(media["image"], use_container_width=True)
+                    else:
+                        q = quote_plus(f"{name} техника выполнения")
+                        st.markdown(
+                            f"🔎 **Видеоразбор не привязан вручную, но ты можешь сразу посмотреть технику:**  \n"
+                            f"• [Найти видео на YouTube](https://youtube.com{q})  \n"
+                            f"• [Найти видео в VK Видео](https://vkvideo.ru{q})"
+                        )
+
                 raw_lines.append(f"  {i}. {name} — {s} (Отдых: {r})")
             raw_lines.append("")
 

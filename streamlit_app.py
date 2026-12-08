@@ -3,8 +3,6 @@ import pandas as pd
 from urllib.parse import quote_plus
 from exercises import EXERCISES_DB
 
-EXERCISE_MEDIA = {}
-
 st.set_page_config(page_title="SplitWeaver — База знаний и Конструктор", page_icon="🏋️", layout="wide")
 
 st.markdown("""
@@ -53,6 +51,27 @@ st.markdown("""
     .nav-link:hover { background: rgba(59, 130, 246, 0.2); }
 </style>
 """, unsafe_allow_html=True)
+
+# Словарь с видео/фото и подсказками по технике.
+# Ключ должен точно совпадать с названием упражнения из EXERCISES_DB.
+EXERCISE_MEDIA = {
+    "Жим штанги лёжа": {
+        "video": "https://youtube.com",
+        "tip": "Сведите лопатки, прижмите таз к скамье и опускайте гриф к нижней части груди."
+    },
+    "Французский жим с гантелью": {
+        "video": "https://youtube.com",
+        "tip": "Локти зафиксированы и направлены строго вверх, работает только предплечье."
+    },
+    "Отжимания на брусьях (акцент на трицепс)": {
+        "video": "https://youtube.com",
+        "tip": "Держите корпус вертикально, а локти прижимайте ближе к телу."
+    },
+    "Подтягивания прямым хватом": {
+        "video": "https://youtube.com",
+        "tip": "Тянитесь грудью к перекладине, сводя лопатки в нижней и верхней точках."
+    }
+}
 
 def render_card(bg1, bg2, icon, title, sub=""):
     st.markdown(f"""
@@ -103,7 +122,9 @@ with st.sidebar:
         <a class="nav-link" href="#m-arms">💪 Руки (Бицепс / Трицепс)</a>
         <a class="nav-link" href="#m-core">🧱 Пресс и мышцы кора</a>
     </div>
+    <a class="nav-link" href="#nutrition">🥗 Основы питания и БЖУ</a>
     <a class="nav-link" style="background: linear-gradient(90deg, #2563eb, #0284c7); color: white; font-weight: 700; margin-top: 0.5rem;" href="#constructor">🚀 Составить свою программу</a>
+    <a class="nav-link" href="#resources">📚 Полезные ресурсы</a>
     """, unsafe_allow_html=True)
     st.divider()
     st.info("💡 **Совет:** Меняйте программу каждые 6–8 недель для стабильного прогресса.")
@@ -115,7 +136,6 @@ st.markdown("""
     <div class="main-banner-sub">Научный подход к построению тела и персональный генератор сплитов</div>
 </div>
 """, unsafe_allow_html=True)
-
 # --- РАЗДЕЛ 1: ГЛАВНЫЕ НЮАНСЫ ---
 st.markdown('<div id="nuances"></div>', unsafe_allow_html=True)
 st.header("📌 Главные нюансы эффективных тренировок")
@@ -158,6 +178,7 @@ with g_col2:
         st.bar_chart(volume_df, height=230, stack=False, color=["#38bdf8", "#10b981"])
         st.caption("Крупные мышечные массивы требуют большего объёма работы, чем мелкие.")
 st.divider()
+
 # --- РАЗДЕЛ 2: ОСОБЕННОСТИ КАЖДОЙ ГРУППЫ МЫШЦ ---
 st.markdown('<div id="muscles-intro"></div>', unsafe_allow_html=True)
 st.header("🧬 А теперь об особенностях каждой группы мышц")
@@ -265,6 +286,42 @@ for m in muscles_info:
         with c_img:
             v_icon, v_focus, v_lifts = visual_meta[m["id"]]
             render_muscle_visual(m["bg"][0], m["bg"][1], v_icon, v_focus, v_lifts)
+# --- РАЗДЕЛ 3: ОСНОВЫ ПРАВИЛЬНОГО ПИТАНИЯ ---
+st.divider()
+st.markdown('<div id="nutrition"></div>', unsafe_allow_html=True)
+st.header("🥗 Питание — 70% успеха в построении тела")
+st.write("Тренировки лишь задают стимул, но строительный материал и энергию организм берёт из еды. Без контроля калорийности и белка прогресс быстро остановится.")
+
+nut_col1, nut_col2, nut_col3 = st.columns(3, gap="medium")
+with nut_col1:
+    with st.container(border=True):
+        render_card("#065f46", "#10b981", "⚖️", "Энергетический баланс", "Главная формула веса")
+        st.write("**Для набора массы** нужен профицит +10–15% от нормы калорий. **Для похудения** — умеренный дефицит −15–20% без жёстких голодовок.")
+with nut_col2:
+    with st.container(border=True):
+        render_card("#1e3a8a", "#3b82f6", "🥩", "Приоритет белка", "1.6 – 2.2 г на кг веса")
+        st.write("Белок защищает мышцы от разрушения и даёт долгое чувство сытости. Включайте источник белка (мясо, рыба, яйца, творог, бобовые) в каждый приём пищи.")
+with nut_col3:
+    with st.container(border=True):
+        render_card("#92400e", "#f59e0b", "🍽️", "Правило тарелки", "Простой контроль без весов")
+        st.write("Делите тарелку так: **1/2** — овощи и зелень (клетчатка), **1/4** — нежирный белок, **1/4** — сложные углеводы (крупы, макароны из твёрдых сортов, картофель).")
+
+with st.container(border=True):
+    cc_text, cc_btn = st.columns([2.2, 1], vertical_alignment="center", gap="medium")
+    with cc_text:
+        st.markdown("### 🧮 Хочешь рассчитать точную норму калорий, БЖУ и составить рацион?")
+        st.write(
+            "Подробно ознакомиться с расчётом суточной калорийности, балансом нутриентов и подобрать продукты под свою цель можно в нашем отдельном сервисе **CalorieCraft**."
+        )
+    with cc_btn:
+        st.link_button(
+            "🥗 Подробнее ознакомиться здесь (CalorieCraft) ↗",
+            "https://streamlit.app",
+            type="primary",
+            use_container_width=True
+        )
+
+# --- РАЗДЕЛ 4: КОНСТРУКТОР ПРОГРАММЫ ---
 st.divider()
 st.markdown('<div id="constructor"></div>', unsafe_allow_html=True)
 st.markdown("""
@@ -459,13 +516,57 @@ if st.button("🚀 Сгенерировать персональную прог�
                         st.image(media["image"], use_container_width=True)
                     else:
                         q = quote_plus(f"{name} техника выполнения")
+                        ya_url = f"https://ya.ru{q}"
+                        vk_url = f"https://vkvideo.ru{q}"
+                        yt_url = f"https://youtube.com{q}"
                         st.markdown(
-                            f"🔎 **Видеоразбор не привязан вручную, но ты можешь сразу посмотреть технику:**  \n"
-                            f"• [Найти видео на YouTube](https://www.youtube.com/results?search_query={q})  \n"
-                            f"• [Найти видео в VK Видео](https://vkvideo.ru/search?cQuery={q})"
+                            f"🔎 **Посмотреть видеоразбор техники:**  \n"
+                            f"• [Смотреть в Яндекс Видео]({ya_url})  \n"
+                            f"• [Смотреть в VK Видео]({vk_url})  \n"
+                            f"• [Смотреть на YouTube]({yt_url})"
                         )
 
                 raw_lines.append(f"  {i}. {name} — {s} (Отдых: {r})")
             raw_lines.append("")
 
     st.download_button("⬇ Скачать готовую программу (.txt)", data="\n".join(raw_lines), file_name="SplitWeaver_Program.txt", mime="text/plain", key="btn_download_txt", type="primary", use_container_width=True)
+
+# --- ПОДВАЛ: ПОЛЕЗНЫЕ РЕСУРСЫ И ДИСКЛЕЙМЕР ---
+st.divider()
+st.markdown('<div id="resources"></div>', unsafe_allow_html=True)
+st.subheader("📚 Полезные сайты и инструменты для тренировок")
+
+res_col1, res_col2, res_col3 = st.columns(3, gap="medium")
+
+with res_col1:
+    with st.container(border=True):
+        st.markdown("#### 🥗 Питание и подсчёт")
+        st.markdown(
+            "• [**CalorieCraft**](https://streamlit.app) — расчёт калорий, БЖУ и конструктор рациона  \n"
+            "• [**FatSecret**](https://fatsecret.ru) — крупная база калорийности продуктов и дневник питания  \n"
+            "• [**Мой Здоровый Рацион**](https://health-diet.ru) — подробный справочник нутриентов и витаминов"
+        )
+
+with res_col2:
+    with st.container(border=True):
+        st.markdown("#### 🧬 Анатомия и техника")
+        st.markdown(
+            "• [**MuscleWiki**](https://musclewiki.com) — интерактивная карта мышц с гифками упражнений под любой инвентарь  \n"
+            "• [**ExRx.net**](https://exrx.net) — фундаментальная энциклопедия биомеханики и кинезиологии  \n"
+            "• [**Strength Level**](https://strengthlevel.com) — таблица силовых нормативов по весу и возрасту"
+        )
+
+with res_col3:
+    with st.container(border=True):
+        st.markdown("#### ✅ Мини-чек-лист прогресса")
+        st.markdown(
+            "• 💧 **Вода:** 30–35 мл на 1 кг веса тела в день  \n"
+            "• 😴 **Сон:** 7–9 часов для полноценного выброса гормона роста  \n"
+            "• 📓 **Дневник:** записывайте рабочие веса, чтобы видеть прогрессию"
+        )
+
+st.write("")
+st.caption(
+    "⚠️ **Важное примечание:** Все материалы, расчёты и тренировочные программы в приложении **SplitWeaver** носят исключительно ознакомительный и рекомендательный характер. "
+    "Они не заменяют консультацию врача, спортивного медика или сертифицированного тренера. Перед началом интенсивных физических нагрузок или изменением рациона убедитесь в отсутствии медицинских противопоказаний."
+)
